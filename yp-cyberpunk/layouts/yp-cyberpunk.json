@@ -3,7 +3,7 @@
   "type": "column",
   "titlebar": "none",
   "preview": "layouts/yp-cyberpunk.svg",
-  "background": { "gradient": ["#241a24", "#14141c"], "angle": 165 },
+  "background": { "image": "backgrounds/yp-cyberpunk-grid.png", "fit": "cover" },
   "terminal_padding": [14, 12],
   "children": [
     { "id": "topbar", "type": "block", "size": { "px": 42 }, "window_drag": true, "content": { "mod": "yp-cyberpunk-topbar" } },
@@ -17,7 +17,7 @@
             "pane": {
               "gap": 8, "radius": 0, "background": "background", "lone": true,
               "border": { "width": 1, "color": "border" },
-              "focus": { "width": 1, "color": "accent" },
+              "focus": { "width": 1, "color": "#ff766d66" },
               "header": { "content": { "mod": "yp-cyberpunk-pane" }, "height": 32, "position": "top", "reveal": "always" }
             }
           }
@@ -37,7 +37,7 @@
         {
           "id": "side", "type": "column", "gap": 10, "size": { "px": 360 }, "min": 240, "max": 640,
           "children": [
-            { "id": "job", "type": "block", "size": { "px": 160 }, "content": { "mod": "yp-cyberpunk-job" } },
+            { "id": "job", "type": "block", "size": { "px": 62 }, "content": { "mod": "yp-cyberpunk-job" } },
             { "id": "monitor", "type": "block", "content": { "mod": "yp-cyberpunk-monitor" } },
             { "id": "machine", "type": "block", "size": { "px": 26 }, "content": { "mod": "yp-cyberpunk-machine" } }
           ]

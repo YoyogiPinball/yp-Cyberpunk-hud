@@ -25,16 +25,24 @@ export default class CmdJob extends View {
     const pane = panes().find((p) => p.pane === f?.pane);
     const project = (f?.cwd ?? "").split("/").pop() || "—";
     const branch = pane?.branch;
-    const row = (name, value) => h_flex().h(24).items_center()
-      .child(div().w(44).flex_none().text_size(12).font_bold().text_color(t.dim).child(name))
-      .child(value);
-    const val = (text, color) => div().min_w(0).truncate().text_size(13.5).font_bold().text_color(color ?? t.foreground).child(text);
+    // Two lines: the project, then its branch. Each label is as wide as the other.
+    const label = (text) => div().w(36).flex_none().font_family("Rajdhani").text_size(13).font_bold().text_color(t.ansi2).child(text);
+    // HUD corner brackets in place of a full border.
+    const L = 10, W = 2;
+    const corner = (vert, horiz) => {
+      const el = div().absolute().w(L).h(L).border_color(t.accent);
+      const v = vert === "top" ? el.top(0).border_t(W) : el.bottom(0).border_b(W);
+      return horiz === "left" ? v.left(0).border_l(W) : v.right(0).border_r(W);
+    };
 
-    return v_flex().size_full().p(12).gap(0).bg(t.background).border_1().border_color(t.border)
-      .child(h_flex().items_center()
-        .child(div().text_size(12).font_bold().text_color(t.ansi2).child("CURRENT JOB"))
-        .child(div().flex_1()))
-      .child(div().pb(6).truncate().text_size(20).font_bold().text_color(t.foreground).child(project.toUpperCase()))
-      .when(Boolean(branch), (el) => el.child(row("GIT", val(branch, t.ansi2))));
+    return v_flex().relative().size_full().px(12).py(8).gap(2).justify_center().bg(t.background)
+      .child(corner("top", "left")).child(corner("top", "right"))
+      .child(corner("bottom", "left")).child(corner("bottom", "right"))
+      .child(h_flex().items_center().min_w(0)
+        .child(label("JOB"))
+        .child(div().min_w(0).truncate().text_size(16).font_bold().text_color(t.foreground).child(project.toUpperCase())))
+      .when(Boolean(branch), (el) => el.child(h_flex().items_center().min_w(0)
+        .child(label("GIT"))
+        .child(div().min_w(0).truncate().text_size(12.5).font_semibold().text_color(t.ansi2).child(branch))));
   }
 }

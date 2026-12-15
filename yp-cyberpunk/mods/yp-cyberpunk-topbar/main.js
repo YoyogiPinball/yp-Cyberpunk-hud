@@ -3,7 +3,7 @@
 
 import { View, div, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { spaces, run, openOverlay, theme, window, layout, shared } from "herdr";
+import { spaces, agents, panes, knownAgents, run, openOverlay, theme, window, layout, shared } from "herdr";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -15,6 +15,17 @@ function find(node, id) {
 }
 
 export default class CmdTopbar extends View {
+  init(_props, cx) {
+    // Agent names, lower-cased. Herdr 0.1.18's + menu saved them as tab names
+    // ("Claude Code", "Codex"); such a tab counts as unnamed here.
+    this.agentNames = new Set();
+    cx.spawn(async (cx) => {
+      const list = await knownAgents().catch(() => []);
+      for (const a of list) for (const s of [a.name, a.key]) if (s) this.agentNames.add(s.toLowerCase());
+      cx.notify();
+    });
+  }
+
   render() {
     const t = theme();
     const all = spaces();
@@ -35,6 +46,29 @@ export default class CmdTopbar extends View {
       .when(Boolean(dot(s.status)), (el) => el.child(dot(s.status)));
 
     const tabs = space?.tabs ?? [];
+    // An unnamed tab borrows the title its agent gave the work, unless that only names the program.
+    const titles = new Map();
+    const agentNames = new Set(this.agentNames);
+    for (const a of agents()) {
+      for (const s of [a.program?.name, a.program?.key]) if (s) agentNames.add(s.toLowerCase());
+      // Same cleanup as Herdr's tabs mod: drop a leading status glyph and "[ . ] ".
+      const title = (a.title ?? "").replace(/^[^\p{L}\p{N}\p{Ps}\p{Pi}]+/u, "").replace(/^\[ [!.] \] /, "").trim();
+      const plain = [a.program?.name, a.program?.key, a.space_name, a.address].map((s) => (s ?? "").toLowerCase());
+      // Like Herdr's tabs: a path or "user@host" is the shell's title, not the work's.
+      const raw = (a.title ?? "").replace(/^[^\p{L}\p{N}~/]+/u, "");
+      const shellish = /^[~/]|^[A-Za-z]:\\/.test(raw) || title.includes("@");
+      if (title && !shellish && !plain.includes(title.toLowerCase()) && !titles.has(a.tab)) titles.set(a.tab, title);
+    }
+    // Without a title, an unnamed tab shows what runs in it, as Herdr's own tabs do:
+    // its agent's pane if it has one, else its first pane.
+    const programs = new Map();
+    for (const p of panes()) {
+      const name = p.program?.name;
+      if (name && (!programs.has(p.tab) || (p.program.agent && !programs.get(p.tab).agent))) programs.set(p.tab, { name, agent: p.program.agent });
+    }
+    const named = (c) => c.named && !agentNames.has(c.name.toLowerCase());
+    const label = (c) => named(c) ? c.name : titles.get(c.id) ?? programs.get(c.id)?.name ?? null;
+    const tabDot = (status) => status === "idle" ? div().size(6).flex_none().bg(t.dim) : dot(status);
     const tabItem = (c) => h_flex().id(`tb-${c.id}`).h(24).px(8).gap(5).flex_none().items_center()
       .text_size(12).font_semibold()
       .border(1).border_color(c.active ? t.accent : t.border)
@@ -43,9 +77,9 @@ export default class CmdTopbar extends View {
       .on_mouse_down("left", (e, cx) => { cx.stop_propagation(); if (e.click_count === 2) run("tab.rename", { id: c.id }); })
       .on_click(() => run("tab.select", { id: c.id }))
       .on_mouse_down("right", (_e, cx) => { cx.stop_propagation(); openOverlay({ mod: "menu", kind: "popup", width: 200, props: { tab: "tab", target: { id: c.id, space: space.id } } }); })
-      .child(div().text_color(c.active ? t.accent : t.dim).child(String(c.index).padStart(2, "0")))
-      .when(c.named, (el) => el.child(div().max_w(120).truncate().child(c.name)))
-      .when(Boolean(dot(c.status)), (el) => el.child(dot(c.status)));
+      .child(div().text_color(c.active ? t.accent : t.dim).child(`0x${c.index.toString(16).toUpperCase().padStart(2, "0")}`))
+      .when(Boolean(label(c)), (el) => el.child(div().max_w(named(c) ? 120 : 150).truncate().child(label(c))))
+      .when(Boolean(tabDot(c.status)), (el) => el.child(tabDot(c.status)));
 
     const button = (id, label, action) => div().id(id).size(26).flex_none().flex().items_center().justify_center()
       .text_color(t.dim).hover((s) => s.bg(t.hover).text_color(t.foreground))
@@ -70,7 +104,7 @@ export default class CmdTopbar extends View {
       .on_scroll_wheel((e) => { if (Math.abs(e.delta.y) >= 1) run(e.delta.y > 0 ? "space.next" : "space.prev"); })
       .child(h_flex().h_full().px(14).gap(8).flex_none().items_center()
         .child(div().w(4).h(20).bg(t.accent))
-        .child(div().text_size(18).font_bold().text_color(t.accent).child("HERDR")))
+        .child(div().font_family("Rajdhani").text_size(23).font_bold().text_color(t.accent).child("HERDR")))
       .child(div().w(1).h(20).bg(t.border).flex_none())
       .child(h_flex().h_full().min_w(0).flex_shrink_1().items_center().overflow_hidden().children(all.map(spaceItem)))
       .child(div().w(1).h(20).mx(8).bg(t.border).flex_none())

@@ -16,7 +16,7 @@ Cyberpunk 2077 のゲーム内 HUD にインスパイアされて作りました
 
 | フォルダー | 中身 | 置き場所 |
 |---|---|---|
-| `yp-cyberpunk/` | herdr のレイアウト「yp-cyberpunk」と、それが使う mod 5本 | `~/.config/herdr-app/layouts/`、`~/.config/herdr-app/mods/` |
+| `yp-cyberpunk/` | herdr のレイアウト「yp-cyberpunk」と、それが使う mod 5本と背景画像 | `~/.config/herdr-app/layouts/`、`~/.config/herdr-app/mods/`、`~/.config/herdr-app/backgrounds/` |
 | `themes/herdr/` | herdr の配色テーマ | `~/.config/herdr-app/themes/` |
 | `themes/claude-code/` | Claude Code のカスタムテーマ | `~/.claude/themes/` |
 
@@ -28,7 +28,7 @@ Cyberpunk 2077 のゲーム内 HUD にインスパイアされて作りました
 
 ## herdr レイアウト: yp-cyberpunk
 
-上端のバーには space（作業場所のまとまり）のタブと表示中の space のタブ、Files / Changes パネルの切り替えボタンが並びます。左側には端末が並びます。各ペインの見出しにはプログラム名・フォルダー・ブランチと、`◢ WORKING` / `◢ NEEDS YOU` / `◢ DONE` の状態ラベルが出ます。右側にはフォーカス中の端末のプロジェクトとブランチが出ます。全エージェントの一覧（操作待ちのものが先頭）とマシン名も表示されます。
+上端のバーには space（作業場所のまとまり）のタブと表示中の space のタブ、Files / Changes パネルの切り替えボタンが並びます。左側には端末が並びます。各ペインの見出しにはプログラム名・フォルダー・ブランチと、`◢ EXECUTING` / `▲ ALERT` / `◢ COMPLETE` の状態ラベルが出ます。右側にはフォーカス中の端末のプロジェクトとブランチが出ます。全エージェントの一覧とマシン名も表示されます。一覧では操作待ちのエージェントが先頭に並び、警告の斜線が付きます。待機中のエージェントは1行に畳まれます。英字の見出しには mod に同梱した Rajdhani という書体を使います。一部の見出しには日本語の短い副題が付きます。
 
 ### 入れ方
 
@@ -37,22 +37,28 @@ herdr の中で動いているエージェントに、このリポジトリの U
 手で入れる場合は、先に同じ名前のファイルがないか確かめます。
 
 ```sh
-ls -d ~/.config/herdr-app/layouts/yp-cyberpunk.* ~/.config/herdr-app/mods/yp-cyberpunk-* 2>/dev/null
+ls -d ~/.config/herdr-app/layouts/yp-cyberpunk.* ~/.config/herdr-app/mods/yp-cyberpunk-* ~/.config/herdr-app/backgrounds/yp-cyberpunk-* 2>/dev/null
 ```
 
-何も表示されなければ、コピーして切り替えます（Linux の herdr-app 0.1.13 で確認）。`-n` を付けているので、既存のファイルは上書きされません。
+何も表示されなければ、コピーして切り替えます（Linux の herdr-app 0.1.21 向けに作っています。古いバージョンでは一部の機能が動かないことがあります）。`-n` を付けているので、既存のファイルは上書きされません。
 
 ```sh
 cp -n yp-cyberpunk/layouts/yp-cyberpunk.json yp-cyberpunk/layouts/yp-cyberpunk.svg ~/.config/herdr-app/layouts/
 cp -rn yp-cyberpunk/mods/yp-cyberpunk-* ~/.config/herdr-app/mods/
+mkdir -p ~/.config/herdr-app/backgrounds
+cp -n yp-cyberpunk/backgrounds/yp-cyberpunk-grid.png ~/.config/herdr-app/backgrounds/
 herdr-app do layout.switch --name yp-cyberpunk
 ```
 
-ファイル名が表示されたら、その名前はもう使われています。コピーせず、エージェントに頼んでください。手で改名するときは、ファイルやフォルダーの名前と、`yp-cyberpunk.json` の中の `"mod"` の名前をそろえて変えます。
+ファイル名が表示されたら、その名前はもう使われています。コピーせず、エージェントに頼んでください。手で改名するときは、次をそろえて変えます。ファイルやフォルダーの名前、`yp-cyberpunk.json` の中の `"mod"` の名前と `"preview"`・`"image"` のパス、`yp-cyberpunk-monitor/main.js` の中の `stripe.png` のパスです。
+
+Rajdhani は、herdr を次に起動したときか、テーマを当て直したときに読み込まれます。それまでは見出しが普段の UI の書体で出ます。
 
 `ctrl-shift-l` で元のレイアウトに戻せます。入れたファイルを消せば、レイアウトもなくなります。組み立ての詳しい説明は [yp-cyberpunk/RECIPE.md](yp-cyberpunk/RECIPE.md)（英語）にあります。
 
 mod が触るもの: `yp-cyberpunk-machine` は表示中の space のマシン名を出します。ローカルの space では `hostname` を1回実行し、このパソコンの名前を出します。`yp-cyberpunk-monitor` は過去のエージェントの題名（300件・90日まで）と各エージェントの状態が最後に変わった時刻を、mod 自身の保存領域に残します。ネットワークを使う mod はありません。
+
+Rajdhani は Indian Type Foundry の書体で、SIL Open Font License で配布されています（`yp-cyberpunk/mods/yp-cyberpunk-topbar/fonts/Rajdhani-OFL.txt`）。
 
 ## テーマ
 
