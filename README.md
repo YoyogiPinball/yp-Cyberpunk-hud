@@ -4,7 +4,7 @@ English | [日本語](README.ja.md)
 
 ![The yp-cyberpunk layout in herdr, with the Cyberpunk HUD theme](docs/demo.png)
 
-<sub>A mockup drawn with sample data, using the same sizes and colors as the files in this repo. The status line at the bottom left is the author's own and is not included here.</sub>
+<sub>A mockup drawn with sample data from `docs/demo.html`, using the same sizes and colors as the files in this repo. The status line at the bottom left is the author's own and is not included here.</sub>
 
 A HUD-style dark theme set for [herdr](https://herdr.dev): a herdr layout and color themes for herdr and Claude Code, all sharing one palette.
 
@@ -28,7 +28,7 @@ Red marks what needs you, cyan marks what is done or calm, yellow marks work in 
 
 ## herdr layout: yp-cyberpunk
 
-A top bar with your spaces as tabs, the active space's tabs and the Files / Changes toggles. Terminals sit on the left with a HUD strip on each pane (program, folder, branch, and a `◢ EXECUTING` / `▲ ALERT` / `◢ COMPLETE` label). On the right: the focused terminal's project and branch, an agent monitor that lists every agent with the ones waiting on you first (hazard stripes mark them; idle agents fold to one line), and the machine name. Headings use the Rajdhani font, which comes with the mods. Some headings carry short Japanese subtitles.
+A top bar with your spaces as tabs, the active space's tabs and the Files / Changes toggles. Terminals sit on the left with a HUD strip on each pane (program, folder, branch, and a `◢ EXECUTING` / `▲ ALERT` / `◢ COMPLETE` label). On the right: the focused terminal's project and branch, an agent monitor that lists every agent with the ones waiting on you first (hazard stripes mark them; idle agents fold to one line), and the machine name. Headings use the Rajdhani font, which comes with the mods. Everything the layout draws is in English (agent titles show as the agents wrote them). For short Japanese subtitles beside the monitor's headings, set `SUBTITLES` at the top of `yp-cyberpunk-monitor/main.js` to `"ja"`.
 
 ### Install
 

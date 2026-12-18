@@ -14,6 +14,11 @@ const RANK = { blocked: 4, error: 3, done: 2, working: 1, idle: 0 };
 const WAIT = { question: "▲ QUESTION", permission: "▲ PERMIT", auth: "▲ AUTH" };
 // Latin headings and status words only; Japanese stays in the UI font.
 const HUD = "Rajdhani";
+// Small subtitles beside the headings. null shows none; "ja" shows Japanese ones.
+const SUBTITLES = null;
+const SUB = {
+  ja: { monitor: "エージェント監視", alert: "操作待ち", error: "エラーで停止（上限など）", standby: "待機中", history: "作業履歴" },
+}[SUBTITLES] ?? {};
 
 // The program's icon from the app's program table: a one-color glyph or a picture.
 function icon(p, size, color) {
@@ -191,25 +196,25 @@ export default class CmdMonitor extends View {
     return v_flex().size_full().min_h(0).gap(8)
       .child(h_flex().flex_none().gap(8).px(2).pt(2).items_center()
         .child(div().font_family(HUD).text_size(17).font_bold().text_color(t.accent).child("AGENT MONITOR"))
-        .child(div().text_size(10.5).text_color(t.dim).child("// エージェント監視"))
+        .when(Boolean(SUB.monitor), (el) => el.child(div().text_size(10.5).text_color(t.dim).child(`// ${SUB.monitor}`)))
         .child(div().flex_1().h(1).bg(t.border))
         .child(div().font_family(HUD).text_size(12).font_semibold().text_color(t.dim).child(`${active.length} ACT · ${idle.length} STBY`)))
       .when(blocked > 0, (el) => el.child(h_flex().flex_none().px(2).gap(6).items_baseline()
         .child(div().font_family(HUD).text_size(13).font_bold().text_color(t.blocked).child(`▲ ${blocked} ALERT`))
-        .child(div().text_size(10.5).text_color(t.blocked).child("// 操作待ち"))))
+        .when(Boolean(SUB.alert), (el) => el.child(div().text_size(10.5).text_color(t.blocked).child(`// ${SUB.alert}`)))))
       .when(errors > 0, (el) => el.child(h_flex().flex_none().px(2).gap(6).items_baseline()
         .child(div().font_family(HUD).text_size(13).font_bold().text_color(t.blocked).child(`■ ${errors} ERROR`))
-        .child(div().text_size(10.5).text_color(t.blocked).child("// エラーで停止（上限など）"))))
+        .when(Boolean(SUB.error), (el) => el.child(div().text_size(10.5).text_color(t.blocked).child(`// ${SUB.error}`)))))
       .child(v_flex().id("mon-list").flex_1().min_h(0).gap(6).overflow_y_scrollbar().children(active.map(card))
         .when(idle.length > 0, (el) => el
           .child(h_flex().flex_none().pt(2).px(2).gap(6).items_baseline()
             .child(div().font_family(HUD).text_size(12).font_bold().text_color(t.dim).child("STANDBY"))
-            .child(div().text_size(10).text_color(t.dim).child("// 待機中")))
+            .when(Boolean(SUB.standby), (el) => el.child(div().text_size(10).text_color(t.dim).child(`// ${SUB.standby}`))))
           .child(v_flex().flex_none().gap(2).children(idle.map(row))))
         .when(items.length === 0, (el) => el.child(div().p(8).text_size(12).text_color(t.dim).child("NO AGENTS"))))
       .child(h_flex().flex_none().gap(8).px(2).pt(4).items_center()
         .child(div().flex_none().font_family(HUD).text_size(17).font_bold().text_color(t.ansi2).child("HISTORY"))
-        .child(div().flex_none().text_size(10.5).text_color(t.dim).child("// 作業履歴"))
+        .when(Boolean(SUB.history), (el) => el.child(div().flex_none().text_size(10.5).text_color(t.dim).child(`// ${SUB.history}`)))
         .child(div().flex_none().max_w(150).truncate().text_size(12).font_semibold().text_color(t.ansi2).child(`// ${(space?.name ?? "").toUpperCase()}`))
         .child(div().flex_1().h(1).bg(t.border)))
       .child(v_flex().id("mon-history").flex_none().h(140).px(2).overflow_y_scrollbar().children(past.map(entry))

@@ -7,6 +7,7 @@ A dark HUD-style window for running several AI agents at once. Terminals fill th
 Top to bottom, left to right:
 
 - Window background: `backgrounds/yp-cyberpunk-grid.png` (a dark gradient with a faint grid), `fit: cover`; it shows through the 8px gaps. No title bar; terminal padding 14px × 12px.
+- Subtitles: `SUBTITLES` at the top of `yp-cyberpunk-monitor/main.js` is `null`, so everything the layout draws is English (agent titles show as written). Set it to `"ja"` to show small Japanese subtitles (`// エージェント監視` and so on) beside the monitor's five headings, in 10–10.5px `dim` (`blocked` on the alert and error lines).
 - Fonts: Latin headings, status words and the logo use Rajdhani (Bold and SemiBold, in `mods/yp-cyberpunk-topbar/fonts/`). Japanese text never gets it and stays in the UI font.
 - Top bar, 42px, draggable (`yp-cyberpunk-topbar`), on `chrome` with a 1px `border` line under it:
   - A 4×20px `accent` bar and "HERDR" in Rajdhani 23px bold `accent`.
@@ -18,7 +19,7 @@ Top to bottom, left to right:
   - Panel (`panel`), hidden at start, 368px (280–900): a stack of the shipped `files` and `changes` mods.
   - Side column, 360px (240–640), 10px gaps:
     - Current job, 62px (`yp-cyberpunk-job`): no border, 10px `accent` corner brackets (2px) on all four corners. Two rows, each with a 36px label in Rajdhani 13px `ansi2`: `JOB` and the project folder name uppercased 16px bold, then `GIT` and the branch 12.5px semibold `ansi2`.
-    - Agent monitor, fills the rest (`yp-cyberpunk-monitor`): "AGENT MONITOR" in Rajdhani 17px bold `accent` with "// エージェント監視" in 10.5px `dim`, a rule, and "N ACT · N STBY". A red "▲ N ALERT // 操作待ち" line when any agent is blocked, and "■ N ERROR // エラーで停止（上限など）" when any stopped on an error. Then one card per active agent, a "STANDBY // 待機中" heading with one 24px row per idle agent, a 140px "HISTORY // 作業履歴 // SPACE" list of past agent titles, and 64px of empty space at the bottom for herdr's own toasts.
+    - Agent monitor, fills the rest (`yp-cyberpunk-monitor`): "AGENT MONITOR" in Rajdhani 17px bold `accent`, a rule, and "N ACT · N STBY". A red "▲ N ALERT" line when any agent is blocked, and "■ N ERROR" when any stopped on an error. Then one card per active agent, a "STANDBY" heading with one 24px row per idle agent, a 140px "HISTORY // SPACE" list of past agent titles, and 64px of empty space at the bottom for herdr's own toasts.
     - Machine, 26px (`yp-cyberpunk-machine`): the machine name uppercased on an `accent` block, right-aligned.
 
 ## How it behaves
